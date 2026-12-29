@@ -13,16 +13,11 @@ import trip
 # Every 5 minutes: update
 async def start_updating():
     while True:
-        start_time = round(time.time() * 1000)
+        start_time = time.monotonic()
         await update()
-        end_time = round(time.time() * 1000)
-        duration = end_time - start_time
-        duration_in_secs = duration / 1000.0
-        print("Updating stops took", duration, "ms")
-        time_to_sleep = 60*5
-        if  duration_in_secs / 1000.0 > time_to_sleep:
-            time_to_sleep -= duration_in_secs
-        time.sleep(time_to_sleep)
+        duration_in_secs = time.monotonic() - start_time
+        print("Updating stops took", round(duration_in_secs * 1000), "ms")
+        await asyncio.sleep(max(0.0, 300.0 - duration_in_secs))
 
 def prepare_value_number_of_vehicles_parked(timestamp, zone_id, provider, mode, mode_count):
     time = timestamp
